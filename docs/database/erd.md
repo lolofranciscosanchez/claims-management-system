@@ -1,6 +1,6 @@
 # Entity-Relationship Diagram 
 
-> Draft logical model. Review it, adjust it to your own design decisions and then implement it as a Flyway migration (`src/main/resources/db/migration/V1__create_schema.sql`).
+> Logical model, implemented in the Flyway migration [`V1__create_schema.sql`](../../src/main/resources/db/migration/V1__create_schema.sql). Timestamps are stored as `TIMESTAMPTZ` (UTC).
 
 ```mermaid
 erDiagram
@@ -81,7 +81,7 @@ erDiagram
     STATUS {
         int id PK
         varchar name
-        varchar code "OPEN, ASSIGNED, REJECTED, IN_PROGRES, RESOLVED, PENDING_CUSTOMER, CLOSED"
+        varchar code "OPEN, ASSIGNED, REJECTED, IN_PROGRESS, RESOLVED, PENDING_CUSTOMER, CLOSED"
         text description
     }
     CLAIM_COMMENT {
@@ -104,6 +104,10 @@ erDiagram
 | Priority stored in CLAIM, not in STATUS | Priority is a property of each claim and can be changed by a supervisor; two claims in the same status can have different priorities.|
 | Catalog relations are 0..N (e.g. DEPARTMENT \|\|--o{ EMPLOYEE) | Mandatory membership is enforced by the NOT NULL FK on the child side; a parent (new department, category or service type) can exist before its first child. |
 | assigned_employee_id nullable (EMPLOYEE \|o--o{ CLAIM) | A new claim (OPEN) has no agent until a supervisor assigns one. |
+| BR-07 ownership enforced by a composite FK: `claim(customer_service_id, customer_id)` → `customer_service(id, customer_id)` | The database itself rejects a claim on another customer's service. The "not CANCELLED" half of BR-07 depends on the service status when the claim is opened (a service may be cancelled later), so it is checked in the service layer. |
+| BR-06 (no gaps or overlaps between periods) enforced in the service layer | A database guarantee would need an exclusion constraint (`btree_gist` extension); the service closes the previous period and opens the next one with the same timestamp, in one transaction. |
+| The 7 STATUS rows are inserted by V1, not by the seed data (V2) | They are reference data the state machine depends on, not demo data. |
+| Integration tests run on PostgreSQL (Testcontainers), not H2 | H2 does not support partial indexes, so it cannot run V1. Testing on the production database engine costs a few seconds per run and requires Docker. |
 
 ## Suggested indexes and constraints
 - Unique partial index `claim_status_history(claim_id) WHERE ended_at IS NULL` → only one current status per claim.
@@ -111,3 +115,7 @@ erDiagram
 - Index `claim_status_history(status_id) WHERE ended_at IS NULL` → "claims currently in status X" (workload, open claims).
 - Index `claim(sla_due_at)` → SLA breach report.
 - Index `claim(customer_id)` → customer history.
+- Index `claim(assigned_employee_id)` → an agent's workload ("my claims").
+- Index `claim_comment(claim_id)` → comments of one claim.
+- Index `claim_status_history(claim_id, started_at)` → chronological timeline of a claim (FR-08) and resolution-time reports.
+- Named `CHECK` constraints for every fixed value set (priority, role, service status, author type) and `rating BETWEEN 1 AND 5`.

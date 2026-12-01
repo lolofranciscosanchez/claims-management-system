@@ -17,7 +17,7 @@ REST API that allows an internet, mobile and TV service provider to **register, 
 | Agile / Scrum with Jira & Confluence | [Working agreement](docs/agile/working-agreement.md) · [Jira backlog](jira/) · [Sprint reports](docs/agile/sprints/) |
 
 ## Tech stack
-Java 21 · Spring Boot 3 · Spring Data JPA · PostgreSQL · Flyway · springdoc-openapi (Swagger) · JUnit 5 · Docker · GitHub Actions
+Java 21 · Spring Boot 3 · Spring Data JPA · PostgreSQL · Flyway · springdoc-openapi (Swagger) · JUnit 5 · Testcontainers · Docker · GitHub Actions
 
 ## Getting started
 
@@ -32,6 +32,12 @@ docker compose up -d          # PostgreSQL on localhost:5432
 
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - Health check: http://localhost:8080/actuator/health
+
+### Running the tests
+```bash
+./mvnw verify
+```
+Integration tests start a throwaway PostgreSQL 16 container with [Testcontainers](https://testcontainers.com/), so **Docker must be running**. The database from `docker compose` is not used by the tests.
 
 ## Project structure
 ```
