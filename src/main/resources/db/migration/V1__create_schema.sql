@@ -205,6 +205,12 @@ CREATE INDEX ix_claim_sla_due_at ON claim (sla_due_at);
 -- Customer history.
 CREATE INDEX ix_claim_customer_id ON claim (customer_id);
 
+-- An agent's workload ("my claims").
+CREATE INDEX ix_claim_assigned_employee_id ON claim (assigned_employee_id);
+
+-- Comments of one claim.
+CREATE INDEX ix_claim_comment_claim_id ON claim_comment (claim_id);
+
 
 -- -----------------------------------------------------------------------------
 -- Reference data required by the application

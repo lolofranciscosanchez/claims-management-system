@@ -115,5 +115,7 @@ erDiagram
 - Index `claim_status_history(status_id) WHERE ended_at IS NULL` → "claims currently in status X" (workload, open claims).
 - Index `claim(sla_due_at)` → SLA breach report.
 - Index `claim(customer_id)` → customer history.
+- Index `claim(assigned_employee_id)` → an agent's workload ("my claims").
+- Index `claim_comment(claim_id)` → comments of one claim.
 - Index `claim_status_history(claim_id, started_at)` → chronological timeline of a claim (FR-08) and resolution-time reports.
 - Named `CHECK` constraints for every fixed value set (priority, role, service status, author type) and `rating BETWEEN 1 AND 5`.
