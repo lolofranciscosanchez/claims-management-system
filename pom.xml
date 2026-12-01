@@ -20,6 +20,10 @@
     <properties>
         <java.version>21</java.version>
         <springdoc.version>2.8.13</springdoc.version>
+        <!-- Overrides the 1.21.3 managed by Spring Boot 3.5.7: that version calls the
+             Docker API 1.32, which Docker Engine 29+ rejects (minimum 1.40).
+             1.21.4 is compatible. Remove this when Spring Boot manages >= 1.21.4. -->
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencies>
@@ -69,9 +73,22 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Integration tests run against a real PostgreSQL 16 in a Docker container
+             (Testcontainers), because the schema uses PostgreSQL-only features such as
+             partial indexes. Versions are managed by the Spring Boot parent. -->
         <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

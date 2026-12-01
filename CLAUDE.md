@@ -13,7 +13,7 @@ Read before working:
 **Everything in English**: code, identifiers, comments, commit messages, PR descriptions, documentation.
 
 ## Tech stack
-Java 21 · Spring Boot 3.5 · Maven (via wrapper) · PostgreSQL 16 (Docker) · Flyway · Spring Data JPA · springdoc-openapi · JUnit 5 + Mockito · H2 (tests only).
+Java 21 · Spring Boot 3.5 · Maven (via wrapper) · PostgreSQL 16 (Docker) · Flyway · Spring Data JPA · springdoc-openapi · JUnit 5 + Mockito · Testcontainers (PostgreSQL in Docker for integration tests; Docker must be running for `./mvnw verify`).
 
 ## Commands
 ```bash
