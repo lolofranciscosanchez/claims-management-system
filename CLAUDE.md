@@ -19,6 +19,7 @@ Java 21 · Spring Boot 3.5 · Maven (via wrapper) · PostgreSQL 16 (Docker) · F
 ```bash
 docker compose up -d        # start PostgreSQL
 ./mvnw spring-boot:run      # run the API -> http://localhost:8080/swagger-ui.html
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # same, with demo data (db/seed)
 ./mvnw test                 # unit + integration tests
 ./mvnw verify               # full build (same as CI)
 ```
@@ -31,6 +32,7 @@ Use the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows); it pins Maven 3.9.11
 - Validation with Jakarta Bean Validation on request DTOs.
 - Errors through a single `@RestControllerAdvice` with the JSON format defined in NFR-06.
 - The schema is owned by **Flyway** (`src/main/resources/db/migration`). Never use `ddl-auto=update`. Never edit an applied migration; create a new `V{n}__description.sql`.
+- Demo data lives in `src/main/resources/db/seed/R__demo_data.sql` (loaded only with the `dev` profile). It is generated: change `database/seed/generate_demo_data.py`, run it and commit both files.
 - Every endpoint documented with `@Operation` and `@ApiResponse`.
 - API base path: `/api/v1`.
 
