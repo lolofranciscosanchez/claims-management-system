@@ -1,6 +1,6 @@
 -- =============================================================================
 -- V2: reference data (catalogs) needed in every environment, production included.
--- The API only reads these catalogs (CMS-114), so they are loaded here.
+-- The API only reads these catalogs (CMS-24), so they are loaded here.
 -- Demo data (customers, employees, claims) is NOT here: it lives in db/seed and
 -- is loaded only with the "dev" profile.
 -- =============================================================================

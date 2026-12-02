@@ -37,9 +37,10 @@ Use the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows); it pins Maven 3.9.11
 - API base path: `/api/v1`.
 
 ## Working agreement for agents
-1. Work on **one Jira ticket at a time** (the human gives you the key, e.g. `CMS-114`).
+1. Work on **one Jira ticket at a time** (the human gives you the key, e.g. `CMS-26`).
+   - **Use the real Jira key, never the `Issue Id` of `jira/backlog.csv`.** Stories and tasks: key = Issue Id − 90 (Issue Id 116 → `CMS-26`). Epics: key = Issue Id + 1. Mapping and exceptions in `jira/README.md`.
 2. Create a branch `feature/CMS-<n>-short-description`.
-3. Make small commits, each message starting with the key: `CMS-114: add claim status state machine`.
+3. Make small commits, each message starting with the key: `CMS-26: add claim status state machine`.
 4. Write or update tests for every change; `./mvnw verify` must pass.
 5. Update docs affected by the change (README, SRS, ERD).
 6. Finish with a short summary for the human: what changed, why, how to test it in Swagger, and **concepts worth studying** for the interview.
