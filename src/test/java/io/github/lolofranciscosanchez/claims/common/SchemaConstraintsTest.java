@@ -41,14 +41,12 @@ class SchemaConstraintsTest {
     private int claimCounter;
 
     @BeforeEach
-    void insertCatalogAndCustomer() {
-        long serviceTypeId = insert("INSERT INTO service_type (name) VALUES ('MOBILE') RETURNING id");
-        long departmentId = insert("INSERT INTO department (code, name) VALUES ('TECH', 'Technical support') RETURNING id");
-        categoryId = insert("""
-                INSERT INTO claim_category (code, name, department_id, default_priority)
-                VALUES ('NO_SIGNAL', 'No signal', ?, 'HIGH') RETURNING id""", departmentId);
+    void insertCustomerWithService() {
+        // Catalogs come from the reference data migration (V2).
+        long serviceTypeId = queryForId("SELECT id FROM service_type WHERE name = 'MOBILE'");
+        categoryId = queryForId("SELECT id FROM claim_category WHERE code = 'NO_SIGNAL'");
         customerId = insertCustomer("30111222");
-        serviceId = insert("""
+        serviceId = queryForId("""
                 INSERT INTO customer_service (customer_id, service_type_id, line_or_account_number, start_date)
                 VALUES (?, ?, '1155550001', DATE '2025-01-10') RETURNING id""", customerId, serviceTypeId);
     }
@@ -59,6 +57,18 @@ class SchemaConstraintsTest {
 
         assertThat(codes).containsExactly(
                 "OPEN", "ASSIGNED", "REJECTED", "IN_PROGRESS", "PENDING_CUSTOMER", "RESOLVED", "CLOSED");
+    }
+
+    @Test
+    void referenceDataIsLoadedButDemoDataIsNot() {
+        assertThat(count("service_type")).isEqualTo(4);
+        assertThat(count("department")).isEqualTo(3);
+        assertThat(count("claim_category")).isEqualTo(10);
+        // Without the "dev" profile, db/seed is not read. Only the customer created
+        // in @BeforeEach exists, and there are no employees or claims.
+        assertThat(count("customer")).isEqualTo(1);
+        assertThat(count("employee")).isZero();
+        assertThat(count("claim")).isZero();
     }
 
     @Test
@@ -120,13 +130,17 @@ class SchemaConstraintsTest {
 
     // --- helpers -----------------------------------------------------------------
 
-    /** Runs an INSERT ... RETURNING id and returns the generated id. */
-    private long insert(String sql, Object... args) {
+    /** Runs a query that returns one id (INSERT ... RETURNING id, or SELECT id). */
+    private long queryForId(String sql, Object... args) {
         return jdbc.queryForObject(sql, Long.class, args);
     }
 
+    private long count(String table) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class);
+    }
+
     private long insertCustomer(String documentNumber) {
-        return insert("""
+        return queryForId("""
                 INSERT INTO customer (document_number, full_name, email)
                 VALUES (?, 'Test Customer', 'customer@example.com') RETURNING id""", documentNumber);
     }
@@ -134,7 +148,7 @@ class SchemaConstraintsTest {
     private long insertClaim(long claimCustomerId, long customerServiceId) {
         claimCounter++;
         String claimNumber = "CLM-2026-%06d".formatted(claimCounter);
-        return insert("""
+        return queryForId("""
                 INSERT INTO claim (claim_number, customer_id, customer_service_id, category_id,
                                    description, priority, sla_due_at)
                 VALUES (?, ?, ?, ?, 'No signal at home', 'HIGH', ?)

@@ -1,0 +1,9 @@
+# "dev" profile: local development with demo data.
+# Run with:  ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+#
+# Flyway also reads db/seed, which holds R__demo_data.sql (fictional customers,
+# employees and claims). Without this profile only db/migration runs (schema and
+# reference data), so demo data never reaches production.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
